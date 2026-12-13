@@ -1,38 +1,54 @@
-# Assignment 1: Build and train a small language model
+# Assignment 1: Small Language Model
 
-Course: Fundamentals of LLMs, University of Graz. Individual submission.
-Author: Md Shafikul Islam (UNIGRAZonline `26islamm`, GitHub `Shafiqqislam`, Hugging Face `shafikul26`).
+Course: Fundamentals of LLMs, University of Graz
+Author: Md Shafikul Islam (UNIGRAZonline `26islamm`, GitHub `Shafiqqislam`, Hugging Face `shafikul26`)
+
+## What I did
+
+I finished the missing parts of a small GPT model, wrote three tests, and trained two models on the same data. The baseline uses SiLU in the feed-forward layer. The variant uses GELU instead. This is the only difference.
 
 ## Models on Hugging Face
 
 - Repository: https://huggingface.co/shafikul26/llm-assignment1
-- Full revision ID: `1fc7286f44e11a955fccfcfc28d9513fefffc92b`
-- Commit link: https://huggingface.co/shafikul26/llm-assignment1/commit/1fc7286f44e11a955fccfcfc28d9513fefffc92b
-- Upload receipt: [`submissions/a1-receipt.json`](submissions/a1-receipt.json)
-- `baseline/`: SiLU gated feed-forward layer
-- `variant/`: GELU instead of SiLU (the only change)
+- Revision: `1fc7286f44e11a955fccfcfc28d9513fefffc92b`
+- Upload receipt: `submissions/a1-receipt.json`
 
-The large checkpoint files are on Hugging Face only, not in this repository.
+The big checkpoint files are on Hugging Face only, not in this repository.
 
-## What is in this repository
+## Files
 
-| Path | Content |
+- `report.pdf`: my report
+- `assignment1/code/model.py` and `train.py`: my code (the five TODOs)
+- `assignment1/tests/`: my three tests, the explanations (`test_explanations.md`) and the bug demo (`bug_demo.md`, `bug_demo_fail.txt`, `bug_demo_pass.txt`)
+- `assignment1/overfit_check.py`: small check that the model can learn one batch
+- `assignment1/expected_effect.md`: what I expected before training
+- `submissions/`: upload receipt and loss plot
+
+## Setup
+
+- Data split: validation fraction 0.01, seed 0 (535,601 train and 5,440 validation documents)
+- Tokenizer: 4,096 tokens
+- Model: 8 layers, width 512, 8 heads, 27,795,968 parameters
+- Training: 500,006,912 tokens, one RTX 2080 Ti per run, about 4.4 hours
+
+## Results
+
+| Model | Best validation bits/byte |
 |---|---|
-| `report.pdf` | Report (at most two pages) |
-| `assignment1/code/model.py` | My attention, block and `GPT.forward` (TODO 1 to 3) |
-| `assignment1/code/train.py` | My `make_targets` and `train_step` (TODO 4 and 5) |
-| `assignment1/tests/test_student.py` | My three tests |
-| `assignment1/tests/test_explanations.md` | For each test: a bug it catches and something it misses |
-| `assignment1/tests/bug_demo.md`, `bug_demo_fail.txt`, `bug_demo_pass.txt` | Bug demonstration: code change, failing output, passing output |
-| `assignment1/overfit_check.py` | One-fixed-batch learning check (1 layer, width 16, 100 updates) |
-| `assignment1/expected_effect.md` | Expected effect of the modification, written before the final runs |
-| `submissions/a1-receipt.json` | Hugging Face upload receipt |
-| `submissions/a1-comparison.png` | Loss plots of both runs |
+| Baseline (SiLU) | 1.3446 |
+| Variant (GELU) | 1.3511 |
+
+The difference is small (0.0065) and I trained only one run per model, so I conclude that both perform about the same. Details are in `report.pdf`.
 
 ## How to run
 
-All commands run from the repository root with a Python 3.12 virtual environment (`uv venv --python 3.12 .venv`, then `uv pip install numpy pytest`, `uv pip install -r assignment1/code/requirements.txt` and PyTorch).
-
 ```sh
-# 1. split the data (validation fraction 0.01, seed 0)
-python assignment1/code/tools.py
+python -m pytest assignment1/tests -q
+python assignment1/overfit_check.py
+```
+
+The full training commands are in `assignment1/submission.md` and `setup.md`.
+
+## AI use
+
+I used Claude (Anthropic) as a tutor and for help with setup and drafting. I ran every command myself. More details are in section 4 of `report.pdf`.
